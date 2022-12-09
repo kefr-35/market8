@@ -14,7 +14,7 @@ type Props = {
   scrollToTop: () => void
 }
 
-export const MobileActivityFilters: FC<Props> = ({
+export const MobileAttributeFilters: FC<Props> = ({
   attributes,
   scrollToTop,
 }) => {
