@@ -63,9 +63,9 @@ export const TokenFilters: FC<Props> = ({
                   borderRadius: '4px',
                   cursor: 'pointer',
                   '&:hover': {
-                    backgroundColor: selected ? '$gray8' : '$gray6',
+                    backgroundColor: selected ? '$gray5' : '$gray4',
                   },
-                  backgroundColor: selected ? '$gray8' : '',
+                  backgroundColor: selected ? '$gray5' : '',
                 }}
                 align="center"
                 onClick={() => {
