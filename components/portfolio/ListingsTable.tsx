@@ -17,15 +17,21 @@ import Link from 'next/link'
 import { MutatorCallback } from 'swr'
 import { useTimeSince } from 'hooks'
 import CancelListing from 'components/buttons/CancelListing'
+import { Address } from 'wagmi'
 
 type Props = {
-  data: ReturnType<typeof useListings>
+  address: Address | undefined
 }
 
-export const ListingsTable: FC<Props> = ({ data }) => {
+export const ListingsTable: FC<Props> = ({ address }) => {
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const loadMoreObserver = useIntersectionObserver(loadMoreRef, {
     rootMargin: '0px 0px 300px 0px',
+  })
+
+  const data = useListings({
+    maker: address,
+    includeCriteriaMetadata: true,
   })
 
   useEffect(() => {
@@ -100,39 +106,66 @@ const ListingTableRow: FC<ListingTableRowProps> = ({ listing, mutate }) => {
           flex: 1,
         }}
       >
-        <Link href={`/${listing?.contract}/${listing?.id}`}>
-          <Flex align="center">
-            {listing?.criteria?.data?.token?.image && (
-              <Image
-                style={{
-                  borderRadius: '4px',
-                  objectFit: 'cover',
-                  aspectRatio: '1/1',
+        <Flex justify="between" css={{ width: '100%' }}>
+          <Link href={`/${listing?.contract}/${listing?.id}`}>
+            <Flex align="center">
+              {listing?.criteria?.data?.token?.image && (
+                <Image
+                  style={{
+                    borderRadius: '4px',
+                    objectFit: 'cover',
+                    aspectRatio: '1/1',
+                  }}
+                  loader={({ src }) => src}
+                  src={listing?.criteria?.data?.token?.image as string}
+                  alt={`${listing?.id}`}
+                  width={36}
+                  height={36}
+                />
+              )}
+              <Flex
+                direction="column"
+                css={{
+                  ml: '$2',
+                  overflow: 'hidden',
+                  minWidth: 0,
                 }}
-                loader={({ src }) => src}
-                src={listing?.criteria?.data?.token?.image as string}
-                alt={`${listing?.id}`}
-                width={36}
-                height={36}
-              />
-            )}
-            <Flex
-              direction="column"
-              css={{
-                ml: '$2',
-                overflow: 'hidden',
-                minWidth: 0,
-              }}
-            >
-              <Text style="subtitle3" ellipsify css={{ color: '$gray11' }}>
-                {listing?.criteria?.data?.collection?.name}
-              </Text>
-              <Text style="subtitle2" ellipsify>
-                #{listing?.criteria?.data?.token?.tokenId}
-              </Text>
+              >
+                <Text style="subtitle3" ellipsify css={{ color: '$gray11' }}>
+                  {listing?.criteria?.data?.collection?.name}
+                </Text>
+                <Text style="subtitle2" ellipsify>
+                  #{listing?.criteria?.data?.token?.tokenId}
+                </Text>
+              </Flex>
             </Flex>
-          </Flex>
-        </Link>
+          </Link>
+          <FormatCryptoCurrency
+            amount={listing?.price?.amount?.native}
+            address={listing?.price?.currency?.contract}
+            textStyle="subtitle2"
+            logoHeight={14}
+          />
+        </Flex>
+        <Flex justify="between" align="center" css={{ width: '100%' }}>
+          <a href={`https://${listing?.source?.domain}`} target="_blank">
+            <Flex align="center" css={{ gap: '$2' }}>
+              <img
+                width="20px"
+                height="20px"
+                src={(listing?.source?.icon as string) || ''}
+                alt={`${listing?.source?.name}`}
+              />
+              <Text style="subtitle2">{useTimeSince(listing?.expiration)}</Text>
+            </Flex>
+          </a>
+          <CancelListing
+            listingId={listing?.id as string}
+            buttonChildren="Cancel"
+            buttonCss={{ color: '$red11' }}
+            mutate={mutate}
+          />
+        </Flex>
       </Flex>
     )
   }
@@ -140,7 +173,7 @@ const ListingTableRow: FC<ListingTableRowProps> = ({ listing, mutate }) => {
   return (
     <TableRow
       key={listing?.id}
-      css={{ gridTemplateColumns: '1.25fr .75fr .75fr 1fr 1.25fr' }}
+      css={{ gridTemplateColumns: '1.25fr .75fr 1fr 1fr 1fr' }}
     >
       <TableCell css={{ minWidth: 0 }}>
         <Link href={`/${listing?.contract}/${listing?.id}`}>
@@ -179,6 +212,7 @@ const ListingTableRow: FC<ListingTableRowProps> = ({ listing, mutate }) => {
       <TableCell>
         <FormatCryptoCurrency
           amount={listing?.price?.amount?.native}
+          address={listing?.price?.currency?.contract}
           textStyle="subtitle2"
           logoHeight={14}
         />
@@ -223,7 +257,7 @@ const TableHeading = () => (
     css={{
       display: 'none',
       '@md': { display: 'grid' },
-      gridTemplateColumns: '1.25fr .75fr .75fr 1fr 1.25fr',
+      gridTemplateColumns: '1.25fr .75fr 1fr 1fr 1fr',
     }}
   >
     <TableCell>
