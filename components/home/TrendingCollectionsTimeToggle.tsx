@@ -47,6 +47,7 @@ const TrendingCollectionsTimeToggle: FC<Props> = ({
       onValueChange={(value) => {
         onOptionSelected(value as CollectionsSortingOption)
       }}
+      css={{ maxWidth: 'max-content' }}
     >
       {sortingOptions.map((option) => (
         <ToggleGroupItem key={option} value={option}>
