@@ -125,7 +125,7 @@ const IndexPage: NextPage<Props> = ({ ssr }) => {
             />
           )}
           <Box css={{ alignSelf: 'center' }}>
-            <Link href="/collections">
+            <Link href="/collection-rankings">
               <Button
                 css={{
                   minWidth: 224,
