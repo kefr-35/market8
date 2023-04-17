@@ -16,7 +16,7 @@ import {
 } from 'components/primitives'
 import { ChainContext } from 'context/ChainContextProvider'
 import { constants } from 'ethers'
-import { useENSResolver, useTimeSince } from 'hooks'
+import { useENSResolver, useMarketplaceChain, useTimeSince } from 'hooks'
 import Link from 'next/link'
 import { FC, useContext, useEffect, useRef, useState } from 'react'
 import { MutatorCallback } from 'swr'
@@ -42,20 +42,13 @@ export const OffersTable: FC<Props> = ({ token, address, is1155, isOwner }) => {
     token: token,
     includeCriteriaMetadata: true,
     includeRawData: true,
-  }
-
-  let userBidsQuery: Parameters<typeof useBids>['0'] = {
-    maker: address,
-    token: token,
-    includeCriteriaMetadata: true,
-    includeRawData: true,
+    sortBy: 'price',
   }
 
   const { chain } = useContext(ChainContext)
 
   if (chain.community) {
     bidsQuery.community = chain.community
-    userBidsQuery.community = chain.community
   }
 
   const {
@@ -67,7 +60,7 @@ export const OffersTable: FC<Props> = ({ token, address, is1155, isOwner }) => {
     isLoading,
   } = useBids(bidsQuery, { revalidateFirstPage: true })
 
-  const { data: userOffers } = useBids(userBidsQuery)
+  const { data: userOffers } = useBids({ ...bidsQuery, maker: address })
 
   const userHasOffers = userOffers.length > 0
 
@@ -151,8 +144,9 @@ const OfferTableRow: FC<OfferTableRowProps> = ({
   mutate,
 }) => {
   const { displayName: fromDisplayName } = useENSResolver(offer.maker)
+  const { reservoirBaseUrl } = useMarketplaceChain()
   const expiration = useTimeSince(offer?.expiration)
-  const expirationText = `Expires ${expiration}`
+  const expirationText = expiration ? `Expires ${expiration}` : null
 
   const isUserOffer = address?.toLowerCase() === offer.maker.toLowerCase()
 
@@ -161,6 +155,12 @@ const OfferTableRow: FC<OfferTableRowProps> = ({
 
   const isOracleOrder =
     orderKind === 'seaport-v1.4' && zoneAddresses.includes(orderZone as string)
+
+  const offerSourceName = offer?.source?.name
+  const offerSourceDomain = offer?.source?.domain
+  const offerSourceLogo = `${reservoirBaseUrl}/redirect/sources/${
+    offerSourceDomain || offerSourceName
+  }/logo/v2`
 
   return (
     <TableRow
@@ -172,7 +172,11 @@ const OfferTableRow: FC<OfferTableRowProps> = ({
         py: '$2',
       }}
     >
-      <Flex direction="column" align="start" css={{ height: '100%' }}>
+      <Flex
+        direction="column"
+        align="start"
+        css={{ height: '100%', gap: '$1' }}
+      >
         <Flex align="center" css={{ gap: '$1' }}>
           <FormatCryptoCurrency
             amount={offer.price?.amount?.decimal}
@@ -186,12 +190,15 @@ const OfferTableRow: FC<OfferTableRowProps> = ({
             </Text>
           ) : null}
         </Flex>
-        <Flex align="baseline" css={{ gap: '$1' }}>
-          <Text style="body2" color="subtle">
+        <Flex align="center" css={{ gap: '$1' }}>
+          <Text style="body2" color="subtle" css={{ lineHeight: '14.5px' }}>
             from
           </Text>
           {offer.maker && offer.maker !== constants.AddressZero ? (
-            <Link href={`/profile/${offer.maker}`}>
+            <Link
+              href={`/profile/${offer.maker}`}
+              style={{ lineHeight: '14.5px' }}
+            >
               <Text
                 style="subtitle3"
                 css={{
@@ -207,11 +214,13 @@ const OfferTableRow: FC<OfferTableRowProps> = ({
           ) : (
             <span>-</span>
           )}
+
+          <img width={16} height={16} src={offerSourceLogo} />
         </Flex>
       </Flex>
       <Flex direction="column" align="end" css={{ gap: '$2' }}>
         <Flex align="center" css={{ gap: '$2' }}>
-          {/* Owner and not your offer */}
+          {/* Owner and not user offer */}
           {isOwner && !isUserOffer ? (
             <AcceptBid
               bidId={offer.id}
@@ -226,7 +235,7 @@ const OfferTableRow: FC<OfferTableRowProps> = ({
               buttonCss={{ fontSize: 14, px: '$4', py: '$2', minHeight: 36 }}
             />
           ) : null}
-          {/* Not Owner and is your offer, or owner of 1155 and is your offer */}
+          {/* Not Owner and is user offer, owner of erc 1155 and is your offer */}
           {(!isOwner && isUserOffer) || (isOwner && is1155 && isUserOffer) ? (
             <>
               {isOracleOrder ? (
