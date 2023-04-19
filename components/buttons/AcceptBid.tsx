@@ -13,9 +13,9 @@ import { ToastContext } from '../../context/ToastContextProvider'
 import { useMarketplaceChain } from 'hooks'
 
 type Props = {
-  token?: ReturnType<typeof useTokens>['data'][0]
-  bidId?: string | undefined
-  collectionId?: string | undefined
+  tokenId?: string
+  bidId?: string
+  collectionId?: string
   disabled?: boolean
   openState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>]
   buttonCss?: CSS
@@ -25,7 +25,7 @@ type Props = {
 }
 
 const AcceptBid: FC<Props> = ({
-  token,
+  tokenId,
   bidId,
   collectionId,
   disabled,
@@ -79,7 +79,7 @@ const AcceptBid: FC<Props> = ({
         openState={openState}
         bidId={bidId}
         collectionId={collectionId}
-        tokenId={token?.token?.tokenId}
+        tokenId={tokenId}
         onClose={(data, stepData, currentStep) => {
           if (mutate && currentStep == AcceptBidStep.Complete) mutate()
         }}
