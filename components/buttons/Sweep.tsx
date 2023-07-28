@@ -1,6 +1,6 @@
 import React, { ComponentProps, FC, ReactNode } from 'react'
 import { useConnectModal } from '@rainbow-me/rainbowkit'
-import { SweepModal, SweepStep } from '@reservoir0x/reservoir-kit-ui'
+import { CollectModal, CollectStep } from '@reservoir0x/reservoir-kit-ui'
 import { useMarketplaceChain } from 'hooks'
 import { useNetwork, useWalletClient, useSwitchNetwork } from 'wagmi'
 import { CSS } from '@stitches/react'
@@ -9,6 +9,7 @@ import { SWRResponse } from 'swr'
 
 type Props = {
   collectionId?: string
+  tokenId?: string
   buttonCss?: CSS
   buttonProps?: ComponentProps<typeof Button>
   buttonChildren?: ReactNode
@@ -17,6 +18,7 @@ type Props = {
 
 const Sweep: FC<Props> = ({
   collectionId,
+  tokenId,
   buttonCss,
   buttonProps,
   buttonChildren,
@@ -62,15 +64,17 @@ const Sweep: FC<Props> = ({
       {buttonChildren}
     </Button>
   ) : (
-    <SweepModal
+    <CollectModal
       trigger={trigger}
       collectionId={collectionId}
+      tokenId={tokenId}
+      mode={'trade'}
       //CONFIGURABLE: set any fees on top of orders, note that these will only
       // apply to native orders (using the reservoir order book) and not to external orders (opensea, blur etc)
       // Refer to our docs for more info: https://docs.reservoir.tools/reference/sweepmodal-1
       // feesOnTopBps={["0xabc:50"]}
       onClose={(data, currentStep) => {
-        if (mutate && currentStep == SweepStep.Complete) mutate()
+        if (mutate && currentStep == CollectStep.Complete) mutate()
       }}
     />
   )
